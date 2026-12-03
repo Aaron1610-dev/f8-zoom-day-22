@@ -1535,7 +1535,7 @@ body {
   max-height: 90vh;
   overflow-y: auto;
   transform: scale(0.9);
-  transition: transform 0.3s ease;
+  transition: all 0.3s ease;
 }
 
 .modal-overlay.show .modal {
