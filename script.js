@@ -8,9 +8,12 @@ const modal = $("#addTaskModal");
 const formModal = $(".todo-app-form");
 const inputFirst = $(".todo-app-form .form-group:first-child .form-input");
 const taskGird = $(".task-grid");
+const btnActive = $(".btn-active");
+const btnComplete = $(".btn-completed");
 const todoTasks = JSON.parse(localStorage.getItem("todoTasks")) || [];
 const btnSubmit = $("#btn-submit");
 let index = null;
+let active = "active";
 
 /*--------------FUNCTION-----------------*/
 
@@ -211,9 +214,11 @@ function renderTasks() {
     return;
   }
 
+  const flag = active === "active" ? false : true;
   taskGird.innerHTML = todoTasks
     .map((task, index) => {
-      return `<div class="task-card ${task.cardColor} ${task.isCompleted ? "completed" : ""}">
+      return task.isCompleted === flag
+        ? `<div class="task-card ${task.cardColor} ${task.isCompleted ? "completed" : ""}">
           <div class="task-header">
             <h3 class="task-title">${task.title}</h3>
             <button class="task-menu" data-index=${index}>
@@ -250,8 +255,12 @@ function renderTasks() {
                 : task.endTime + " PM"
               : ""
           }</div>
-        </div>`;
+        </div>`
+        : "";
     })
+    // .filter((task) => {
+    //   return task.isCompleted === flag;
+    // })
     .join("");
 }
 
@@ -309,10 +318,37 @@ function handleMenuTask(e) {
     getIndex(e.target);
     todoTasks[index].isCompleted = !todoTasks[index].isCompleted;
     renderTasks();
-    localStorage.setItem("todoTasks", JSON.stringify(todoTasks))
+    localStorage.setItem("todoTasks", JSON.stringify(todoTasks));
     index = null;
   }
 }
+
+function handleActive(e) {
+  if (e.target === btnActive) {
+    active = "active";
+    btnComplete.className = "tab-button btn-completed";
+    btnActive.className = "tab-button btn-active active";
+    renderTasks();
+  }
+  if (e.target === btnComplete) {
+    active = "complete";
+    btnComplete.className = "tab-button btn-completed active";
+    btnActive.className = "tab-button btn-active";
+    renderTasks(true);
+  }
+}
+// function handleTabList(e) {
+//     const btnActive = e.target.closest(".btn-active");
+//     const btnComplete = e.target.closest(".btn-complete");
+
+//     if(btnActive){
+//         btnActive.className = "tab-button btn-active active";
+
+//     }
+//     if(btnComplete) {
+
+//     }
+// }
 
 /* -----------------EVENT----------------- */
 btnAdd.onclick = handleBtnAddTask;
@@ -321,5 +357,8 @@ btnCancel.onclick = closeModal;
 formModal.onsubmit = handleSubmitForm;
 
 taskGird.onclick = handleMenuTask;
+
+btnActive.onclick = handleActive;
+btnComplete.onclick = handleActive;
 
 renderTasks();
