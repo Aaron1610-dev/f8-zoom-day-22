@@ -57,9 +57,7 @@
       </div>
 
       <!-- Task Grid -->
-      <div class="task-grid">
-        
-      </div>
+      <div class="task-grid"></div>
     </main>
 
     <!-- Add New Task Modal -->
@@ -80,6 +78,7 @@
                 id="taskTitle"
                 class="form-input"
                 placeholder="Enter task title"
+                name="title"
                 required
               />
             </div>
@@ -90,12 +89,13 @@
                 id="taskDescription"
                 class="form-textarea"
                 placeholder="Enter task description"
+                name="description"
               ></textarea>
             </div>
 
             <div class="form-group">
               <label class="form-label" for="taskCategory">Category</label>
-              <select id="taskCategory" class="form-select">
+              <select id="taskCategory" class="form-select" name="category">
                 <option value="">Select category</option>
                 <option value="meeting">Meeting</option>
                 <option value="design">Design</option>
@@ -108,7 +108,7 @@
 
             <div class="form-group">
               <label class="form-label" for="taskPriority">Priority</label>
-              <select id="taskPriority" class="form-select">
+              <select id="taskPriority" class="form-select" name="priority">
                 <option value="low">Low</option>
                 <option value="medium" selected>Medium</option>
                 <option value="high">High</option>
@@ -121,23 +121,23 @@
               <div class="time-inputs">
                 <div>
                   <label class="form-label" for="startTime">Start Time</label>
-                  <input type="time" id="startTime" class="form-input" />
+                  <input type="time" id="startTime" class="form-input" name="startTime" />
                 </div>
                 <div>
                   <label class="form-label" for="endTime">End Time</label>
-                  <input type="time" id="endTime" class="form-input" />
+                  <input type="time" id="endTime" class="form-input" name="endTime" />
                 </div>
               </div>
             </div>
 
             <div class="form-group">
               <label class="form-label" for="taskDate">Due Date</label>
-              <input type="date" id="taskDate" class="form-input" />
+              <input type="date" id="taskDate" class="form-input" name="dueDate" />
             </div>
 
             <div class="form-group">
               <label class="form-label" for="taskColor">Card Color</label>
-              <select id="taskColor" class="form-select">
+              <select id="taskColor" class="form-select" name="cardColor">
                 <option value="blue">Blue</option>
                 <option value="purple">Purple</option>
                 <option value="yellow">Yellow</option>
@@ -146,7 +146,7 @@
               </select>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary">Cancel</button>
+              <button type="button" class="btn btn-secondary btn-close">Cancel</button>
               <button type="submit" id="btn-submit" class="btn btn-primary">Create Task</button>
             </div>
           </form>

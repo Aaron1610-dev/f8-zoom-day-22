@@ -2,6 +2,7 @@ $ = document.querySelector.bind(document);
 $$ = document.querySelectorAll.bind(document);
 
 const btnAdd = $(".add-btn");
+const btnCancel = $(".btn-close");
 const btnClose = $(".modal-close");
 const modal = $("#addTaskModal");
 const formModal = $(".todo-app-form");
@@ -12,16 +13,22 @@ const btnSubmit = $("#btn-submit");
 
 /*--------------FUNCTION-----------------*/
 
-function handleClickAddButton(e) {
+// Đóng modal & reset modal
+function closeModal() {
+  modal.className = "modal-overlay";
+  formModal.reset();
+}
+
+// Mở modal
+function openModal() {
   modal.className = "modal-overlay show";
+}
+
+function handleClickAddButton(e) {
+  openModal();
   setTimeout(() => {
     inputFirst.focus();
   }, 100);
-}
-
-function handleClickCloseButton(e) {
-  modal.className = "modal-overlay";
-  formModal.reset();
 }
 
 function renderTasks() {
@@ -214,27 +221,18 @@ function renderTasks() {
 
 function handleSubmitForm(e) {
   e.preventDefault();
-  todoTasks.unshift({
-    title: $("#taskTitle").value,
-    description: $("#taskDescription").value,
-    category: $("#taskCategory").value,
-    priority: $("#taskPriority").value,
-    startTime: $("#startTime").value,
-    endTime: $("#endTime").value,
-    DueDate: $("#taskDate").value,
-    cardColor: $("#taskColor").value,
-    isCompleted: false,
-  });
-  //   console.log(todoTasks)
+  const newTask = Object.fromEntries(new FormData(formModal));
+  newTask.isCompleted = false;
+  todoTasks.unshift(newTask);
   localStorage.setItem("todoTasks", JSON.stringify(todoTasks));
-  formModal.reset();
-  modal.className = "modal-overlay";
+  closeModal();
   renderTasks();
 }
 
 /* -----------------EVENT----------------- */
 btnAdd.onclick = handleClickAddButton;
-btnClose.onclick = handleClickCloseButton;
+btnClose.onclick = closeModal;
+btnCancel.onclick = closeModal;
 formModal.onsubmit = handleSubmitForm;
 
 renderTasks();
