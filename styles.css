@@ -646,6 +646,8 @@ body {
   position: relative;
 }
 
+
+
 .task-card.completed .task-title {
   text-decoration: line-through;
   color: #6b7280;
@@ -672,6 +674,8 @@ body {
   border-radius: 4px;
   border: 1px solid #bbf7d0;
 }
+
+
 
 /* Icons */
 .icon {

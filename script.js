@@ -10,6 +10,7 @@ const inputFirst = $(".todo-app-form .form-group:first-child .form-input");
 const taskGird = $(".task-grid");
 const todoTasks = JSON.parse(localStorage.getItem("todoTasks")) || [];
 const btnSubmit = $("#btn-submit");
+let index = null;
 
 /*--------------FUNCTION-----------------*/
 
@@ -19,13 +20,48 @@ function closeModal() {
   formModal.reset();
 }
 
-// Mở modal
-function openModal() {
-  modal.className = "modal-overlay show";
+function handleOpenModal(flag) {
+  // Modal title
+  const modalTitle = modal.querySelector(".modal-title");
+  const originModalTitle = modalTitle.dataset.origin;
+
+  // Button title
+  const buttonSubmit = modal.querySelector("#btn-submit");
+  const originButtonSubmit = buttonSubmit.dataset.origin;
+  if (originModalTitle && index === null && !flag) {
+    // Title Modal
+    modalTitle.textContent = originModalTitle;
+    delete modalTitle.dataset.origin;
+    // Title Button
+    buttonSubmit.textContent = originButtonSubmit;
+    delete buttonSubmit.dataset.origin;
+  }
+  if (index !== null && !originModalTitle && flag) {
+    // Title Modal
+    const textTitleModal = modalTitle.textContent;
+    modalTitle.dataset.origin = textTitleModal;
+    modalTitle.textContent = "Edit Task";
+    // Title Button
+    const textButton = buttonSubmit.textContent;
+    buttonSubmit.dataset.origin = textButton;
+    buttonSubmit.textContent = "Save Task";
+  }
 }
 
-function handleClickAddButton(e) {
-  openModal();
+// Mở modal
+function openModal(flag = false) {
+  if (!flag) {
+    index = null;
+  }
+  handleOpenModal(flag);
+  if (flag) {
+    const keys = Object.keys(Object.fromEntries(new FormData(formModal)));
+    keys.forEach((k) => {
+      formModal.querySelector(`[name=${k}]`).value = todoTasks[index][k];
+    });
+  }
+
+  modal.className = "modal-overlay show";
   setTimeout(() => {
     inputFirst.focus();
   }, 100);
@@ -176,22 +212,22 @@ function renderTasks() {
   }
 
   taskGird.innerHTML = todoTasks
-    .map((task) => {
+    .map((task, index) => {
       return `<div class="task-card ${task.cardColor} ${task.isCompleted ? "completed" : ""}">
           <div class="task-header">
             <h3 class="task-title">${task.title}</h3>
-            <button class="task-menu">
+            <button class="task-menu" data-index=${index}>
               <i class="fa-solid fa-ellipsis fa-icon"></i>
               <div class="dropdown-menu">
-                <div class="dropdown-item">
+                <div class="dropdown-item btn-edit">
                   <i class="fa-solid fa-pen-to-square fa-icon"></i>
                   Edit
                 </div>
-                <div class="dropdown-item complete">
+                <div class="dropdown-item ${task.isCompleted ? "" : "complete"} btn-complete">
                   <i class="fa-solid fa-check fa-icon"></i>
-                  Mark as Active
+                  ${task.isCompleted ? "Mark as Active" : "Mark as Complete"}
                 </div>
-                <div class="dropdown-item delete">
+                <div class="dropdown-item delete btn-delete">
                   <i class="fa-solid fa-trash fa-icon"></i>
                   Delete
                 </div>
@@ -221,18 +257,69 @@ function renderTasks() {
 
 function handleSubmitForm(e) {
   e.preventDefault();
+
   const newTask = Object.fromEntries(new FormData(formModal));
-  newTask.isCompleted = false;
-  todoTasks.unshift(newTask);
+
+  if (index) {
+    todoTasks[index] = newTask;
+  } else {
+    // Công việc mới được thêm vào
+    newTask.isCompleted = false;
+    todoTasks.unshift(newTask);
+  }
+
+  //    Lưu vào storage
   localStorage.setItem("todoTasks", JSON.stringify(todoTasks));
   closeModal();
   renderTasks();
 }
 
+function handleBtnAddTask(e) {
+  openModal();
+}
+
+function getIndex(target) {
+  const taskMenu = target.closest(".task-menu");
+  if (taskMenu) {
+    index = taskMenu.dataset.index;
+  }
+}
+
+function handleMenuTask(e) {
+  e.stopPropagation();
+  const btnEdit = e.target.closest(".btn-edit");
+  const btnDelete = e.target.closest(".btn-delete");
+  const btnComplete = e.target.closest(".btn-complete");
+  if (btnEdit) {
+    getIndex(e.target);
+    openModal(true);
+  }
+
+  if (btnDelete) {
+    getIndex(e.target);
+    if (window.confirm("Bạn có chắc muốn xoá Task này không ?")) {
+      todoTasks.splice(index, 1);
+      localStorage.setItem("todoTasks", JSON.stringify(todoTasks));
+      renderTasks();
+    }
+    index = null;
+  }
+
+  if (btnComplete) {
+    getIndex(e.target);
+    todoTasks[index].isCompleted = !todoTasks[index].isCompleted;
+    renderTasks();
+    localStorage.setItem("todoTasks", JSON.stringify(todoTasks))
+    index = null;
+  }
+}
+
 /* -----------------EVENT----------------- */
-btnAdd.onclick = handleClickAddButton;
+btnAdd.onclick = handleBtnAddTask;
 btnClose.onclick = closeModal;
 btnCancel.onclick = closeModal;
 formModal.onsubmit = handleSubmitForm;
+
+taskGird.onclick = handleMenuTask;
 
 renderTasks();
